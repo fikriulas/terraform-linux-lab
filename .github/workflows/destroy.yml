@@ -1,0 +1,44 @@
+name: Terraform Destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      vm_name:
+        description: 'VM Name to destroy'
+        required: true
+
+jobs:
+  destroy:
+    runs-on: self-hosted
+
+    env:
+      TF_VAR_vcenter_server: ${{ secrets.VCENTER_SERVER }}
+      TF_VAR_vcenter_username: ${{ secrets.VCENTER_USERNAME }}
+      TF_VAR_vcenter_password: ${{ secrets.VCENTER_PASSWORD }}
+      TF_VAR_vcenter_insecure: ${{ secrets.VCENTER_INSECURE || 'true' }}
+      TF_VAR_datacenter: ${{ secrets.DATACENTER }}
+      TF_VAR_cluster: ${{ secrets.CLUSTER }}
+      TF_VAR_esxi_host: ${{ secrets.ESXI_HOST }}
+      TF_VAR_network_name: ${{ secrets.NETWORK_NAME }}
+      TF_VAR_datastore: ${{ secrets.DATASTORE }}
+      TF_VAR_template_name: ${{ secrets.TEMPLATE_NAME }}
+      TF_VAR_vm_name: ${{ github.event.inputs.vm_name }}
+      TF_VAR_ipv4_address: ${{ secrets.IPV4_ADDRESS }}
+      TF_VAR_ipv4_netmask: ${{ secrets.IPV4_NETMASK }}
+      TF_VAR_ipv4_gateway: ${{ secrets.IPV4_GATEWAY }}
+      TF_VAR_domain: ${{ secrets.DOMAIN }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: latest
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve
